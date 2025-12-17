@@ -1,0 +1,48 @@
+<odoo>
+    <!-- Vue liste -->
+    <record id="view_student_tree" model="ir.ui.view">
+        <field name="name">academy.student.tree</field>
+        <field name="model">academy.student</field>
+        <field name="arch" type="xml">
+            <tree>
+                <field name="name"/>
+                <field name="age"/>
+                <field name="email"/>
+                <field name="country_id"/>
+            </tree>
+        </field>
+    </record>
+
+    <!-- Vue formulaire -->
+    <record id="view_student_form" model="ir.ui.view">
+        <field name="name">academy.student.form</field>
+        <field name="model">academy.student</field>
+        <field name="arch" type="xml">
+            <form>
+                <sheet>
+                    <group>
+                        <field name="name"/>
+                        <field name="age"/>
+                        <field name="email"/>
+                        <field name="country_id"/>
+                    </group>
+                    <notebook>
+                        <page string="Biographie">
+                            <field name="biography"/>
+                        </page>
+                        <page string="Cours suivis">
+                            <field name="course_ids" widget="many2many_tags"/>
+                        </page>
+                    </notebook>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <!-- Action + menu -->
+    <record id="action_student" model="ir.actions.act_window">
+        <field name="name">Étudiants</field>
+        <field name="res_model">academy.student</field>
+        <field name="view_mode">tree,form</field>
+    </record>
+</odoo>

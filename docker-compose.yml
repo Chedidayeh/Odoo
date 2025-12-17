@@ -1,0 +1,65 @@
+# Configuration additionnelle pour docker-compose avec Gemini
+# À ajouter à votre docker-compose.yml existant
+
+version: '3.8'
+
+services:
+  # Installation de google-generativeai dans le conteneur Odoo existant
+  # Exécutez après le démarrage:
+  # docker exec -it odoo-docker-odoo-1 pip install google-generativeai
+  
+  # OU utilisez ce service de build personnalisé:
+  
+  odoo-gemini:
+    build:
+      context: .
+      dockerfile: Dockerfile.gemini
+    container_name: odoo-gemini
+    depends_on:
+      - db
+    ports:
+      - "8069:8069"
+      - "8072:8072"
+    environment:
+      - HOST=db
+      - USER=odoo
+      - PASSWORD=odoo
+      - ADDONS_PATH=/mnt/extra-addons
+      - PGHOST=db
+      - PGPORT=5432
+      - PGDB=odoo
+      - PGUSER=odoo
+      - PGPASSWORD=odoo
+    volumes:
+      - odoo_data:/var/lib/odoo
+      - ./addons:/mnt/extra-addons
+      - ./config:/etc/odoo
+    networks:
+      - odoo_network
+    # Démarrer Odoo avec le module academy_full
+    command: odoo -c /etc/odoo/odoo.conf --addons-path=/mnt/extra-addons --init=academy_full
+
+  db:
+    image: postgres:15
+    container_name: postgres-db
+    environment:
+      - POSTGRES_DB=odoo
+      - POSTGRES_USER=odoo
+      - POSTGRES_PASSWORD=odoo
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    networks:
+      - odoo_network
+
+volumes:
+  odoo_data:
+  postgres_data:
+
+networks:
+  odoo_network:
+    driver: bridge
+
+# Configuration Odoo pour Gemini
+# Ajouter au fichier odoo.conf:
+# [gemini]
+# api_key = votre_clé_api_gemini

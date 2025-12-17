@@ -1,0 +1,205 @@
+<!-- Widget JavaScript pour le chatbot Gemini -->
+
+{
+    "name": "Gemini Chatbot Widget",
+    "version": "1.0",
+    "description": "Widget pour interagir avec le chatbot Gemini",
+    "template": """
+        <div id="gemini-chatbot-widget" class="gemini-widget">
+            <div class="gemini-header">
+                <h3>🤖 Assistant Gemini</h3>
+                <button class="gemini-close">✕</button>
+            </div>
+            
+            <div class="gemini-messages" id="gemini-messages">
+                <div class="message assistant">
+                    <p>Bonjour! Je suis votre assistant Gemini. Comment puis-je vous aider ?</p>
+                </div>
+            </div>
+            
+            <div class="gemini-input">
+                <input type="text" id="gemini-input" placeholder="Écrivez votre message..." />
+                <button id="gemini-send">Envoyer</button>
+            </div>
+        </div>
+        
+        <style>
+            .gemini-widget {
+                position: fixed;
+                bottom: 20px;
+                right: 20px;
+                width: 400px;
+                height: 500px;
+                background: white;
+                border-radius: 10px;
+                box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+                display: flex;
+                flex-direction: column;
+                z-index: 1000;
+            }
+            
+            .gemini-header {
+                background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+                color: white;
+                padding: 15px;
+                border-radius: 10px 10px 0 0;
+                display: flex;
+                justify-content: space-between;
+                align-items: center;
+            }
+            
+            .gemini-header h3 {
+                margin: 0;
+                font-size: 16px;
+            }
+            
+            .gemini-close {
+                background: none;
+                border: none;
+                color: white;
+                cursor: pointer;
+                font-size: 18px;
+            }
+            
+            .gemini-messages {
+                flex: 1;
+                overflow-y: auto;
+                padding: 15px;
+                background: #f5f5f5;
+            }
+            
+            .message {
+                margin-bottom: 10px;
+                display: flex;
+                animation: slideIn 0.3s ease;
+            }
+            
+            .message.user {
+                justify-content: flex-end;
+            }
+            
+            .message p {
+                background: white;
+                padding: 10px 15px;
+                border-radius: 10px;
+                max-width: 70%;
+                margin: 0;
+                box-shadow: 0 1px 2px rgba(0,0,0,0.1);
+            }
+            
+            .message.assistant p {
+                background: #e8f4f8;
+                border-left: 3px solid #667eea;
+            }
+            
+            .message.user p {
+                background: #667eea;
+                color: white;
+            }
+            
+            .gemini-input {
+                display: flex;
+                gap: 10px;
+                padding: 15px;
+                border-top: 1px solid #e0e0e0;
+                background: white;
+                border-radius: 0 0 10px 10px;
+            }
+            
+            .gemini-input input {
+                flex: 1;
+                padding: 8px 12px;
+                border: 1px solid #ddd;
+                border-radius: 5px;
+                font-size: 14px;
+            }
+            
+            .gemini-input input:focus {
+                outline: none;
+                border-color: #667eea;
+            }
+            
+            .gemini-input button {
+                padding: 8px 15px;
+                background: #667eea;
+                color: white;
+                border: none;
+                border-radius: 5px;
+                cursor: pointer;
+                font-weight: 500;
+            }
+            
+            .gemini-input button:hover {
+                background: #764ba2;
+            }
+            
+            @keyframes slideIn {
+                from {
+                    opacity: 0;
+                    transform: translateY(10px);
+                }
+                to {
+                    opacity: 1;
+                    transform: translateY(0);
+                }
+            }
+        </style>
+        
+        <script>
+            (function() {
+                let conversationId = null;
+                
+                document.getElementById('gemini-send').addEventListener('click', async () => {
+                    const input = document.getElementById('gemini-input');
+                    const message = input.value.trim();
+                    
+                    if (!message) return;
+                    
+                    // Ajouter le message utilisateur
+                    addMessage(message, 'user');
+                    input.value = '';
+                    
+                    // Envoyer au serveur
+                    try {
+                        const response = await fetch('/gemini/send_message', {
+                            method: 'POST',
+                            headers: {
+                                'Content-Type': 'application/json',
+                            },
+                            body: JSON.stringify({
+                                message: message,
+                                conversation_id: conversationId
+                            })
+                        });
+                        
+                        const data = await response.json();
+                        
+                        if (data.success) {
+                            conversationId = data.conversation_id;
+                            addMessage(data.message, 'assistant');
+                        } else {
+                            addMessage('Erreur: ' + data.error, 'assistant');
+                        }
+                    } catch (error) {
+                        addMessage('Erreur de connexion: ' + error.message, 'assistant');
+                    }
+                });
+                
+                function addMessage(text, role) {
+                    const messagesDiv = document.getElementById('gemini-messages');
+                    const messageDiv = document.createElement('div');
+                    messageDiv.className = 'message ' + role;
+                    messageDiv.innerHTML = '<p>' + escapeHtml(text) + '</p>';
+                    messagesDiv.appendChild(messageDiv);
+                    messagesDiv.scrollTop = messagesDiv.scrollHeight;
+                }
+                
+                function escapeHtml(text) {
+                    const div = document.createElement('div');
+                    div.textContent = text;
+                    return div.innerHTML;
+                }
+            })();
+        </script>
+    """
+}

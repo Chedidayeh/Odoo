@@ -1,0 +1,26 @@
+{
+    'name': 'Academy Full',
+    'version': '1.0',
+    'summary': 'Gestion complète d\'une académie',
+    'author': 'ISIMS 2025/2026',
+    'category': 'Education',
+    'depends': ['base', 'im_livechat'],
+    'data': [
+        'security/ir.model.access.csv',
+        'views/student_views.xml',
+        'views/course_views.xml',
+        'views/professor_views.xml',
+        'views/classroom_views.xml',
+        'views/gemini_chatbot_views.xml',
+        'views/menu.xml',             
+        'data/chatbot_data.xml',
+    ],
+    'external_dependencies': {
+        'python': ['google-generativeai'],
+    },
+    'demo': [],                           
+    'application': True,                 
+    'installable': True,
+    'auto_install': False,
+    'license': 'LGPL-3',
+}

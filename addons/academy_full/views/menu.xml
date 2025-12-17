@@ -1,0 +1,12 @@
+<odoo>
+    <menuitem id="menu_academy_root" name="Académie" sequence="10"/>
+
+    <menuitem id="menu_students" name="Étudiants"
+              parent="menu_academy_root" action="action_student"/>
+    <menuitem id="menu_courses" name="Cours"
+              parent="menu_academy_root" action="action_course"/>
+    <menuitem id="menu_professors" name="Professeurs"
+              parent="menu_academy_root" action="action_professor"/>
+    <menuitem id="menu_classrooms" name="Salles"
+              parent="menu_academy_root" action="action_classroom"/>
+</odoo>

@@ -1,0 +1,204 @@
+<odoo>
+    <!-- Canal de chat pour l'académie -->
+    <record id="channel_academy_support" model="im_livechat.channel">
+        <field name="name">Support Académie</field>
+        <field name="button_text">💬 Besoin d'aide ?</field>
+        <field name="welcome_message">Bonjour ! 👋 Bienvenue à l'Académie. Je suis votre assistant virtuel. Comment puis-je vous aider aujourd'hui ?</field>
+    </record>
+
+    <!-- Script principal du chatbot -->
+    <record id="chatbot_academy_script" model="chatbot.script">
+        <field name="title">Chatbot Académie Intelligent</field>
+        <field name="channel_ids" eval="[(4, ref('channel_academy_support'))]"/>
+    </record>
+
+    <!-- Étape 1 : Question d'accueil avec choix -->
+    <record id="step_welcome" model="chatbot.script.step">
+        <field name="script_id" ref="chatbot_academy_script"/>
+        <field name="sequence">1</field>
+        <field name="step_type">question</field>
+        <field name="message">Que souhaitez-vous savoir ?</field>
+        <field name="answer_ids" eval="[
+            (6, 0, [
+                ref('answer_courses'),
+                ref('answer_inscription'),
+                ref('answer_professors'),
+                ref('answer_classrooms'),
+                ref('answer_other')
+            ])
+        ]"/>
+    </record>
+
+    <!-- Réponses prédéfinies -->
+    <record id="answer_courses" model="chatbot.script.answer">
+        <field name="name">📚 Voir les cours disponibles</field>
+        <field name="script_step_id" ref="step_list_courses"/>
+    </record>
+
+    <record id="answer_inscription" model="chatbot.script.answer">
+        <field name="name">📝 Comment s'inscrire à un cours</field>
+        <field name="script_step_id" ref="step_inscription"/>
+    </record>
+
+    <record id="answer_professors" model="chatbot.script.answer">
+        <field name="name">👨‍🏫 Informations sur les professeurs</field>
+        <field name="script_step_id" ref="step_professors"/>
+    </record>
+
+    <record id="answer_classrooms" model="chatbot.script.answer">
+        <field name="name">🏫 Voir les salles disponibles</field>
+        <field name="script_step_id" ref="step_classrooms"/>
+    </record>
+
+    <record id="answer_other" model="chatbot.script.answer">
+        <field name="name">❓ Autre question</field>
+        <field name="script_step_id" ref="step_transfer"/>
+    </record>
+
+    <!-- Étape : Lister les cours (avec Gemini IA) -->
+    <record id="step_list_courses" model="chatbot.script.step">
+        <field name="script_id" ref="chatbot_academy_script"/>
+        <field name="sequence">10</field>
+        <field name="step_type">python</field>
+        <field name="message">Voici les cours actuellement disponibles :</field>
+        <field name="use_gemini">True</field>
+        <field name="gemini_context">Tu es un assistant pour une académie. Liste les cours disponibles de manière attrayante et professionnelle.</field>
+        <field name="code">
+import google.generativeai as genai
+
+# Récupère la configuration Gemini
+config = env['gemini.chatbot.config'].get_gemini_config()
+if not config['api_key']:
+    message = "Configuration Gemini manquante. Utilisez Python classique."
+else:
+    # Récupère les cours
+    courses = env['academy.course'].search([], limit=10)
+    
+    courses_data = "\n".join(
+        f"- {c.name} (du {c.start_date or 'N/A'} au {c.end_date or 'N/A'}) - Professeur : {c.professor_id.name or 'Non assigné'}"
+        for c in courses
+    ) if courses else "Aucun cours disponible"
+    
+    # Utilise Gemini pour générer une réponse attrayante
+    genai.configure(api_key=config['api_key'])
+    model = genai.GenerativeModel(config['model'])
+    
+    prompt = f"""Tu es un assistant IA pour une académie. Voici les cours disponibles:
+{courses_data}
+
+Génère une réponse accueillante et engageante en français pour présenter ces cours. Demande si l'utilisateur veut plus d'infos."""
+    
+    response = model.generate_content(
+        prompt,
+        generation_config=genai.types.GenerationConfig(
+            temperature=0.7,
+            max_output_tokens=300,
+        )
+    )
+    message = response.text
+        </field>
+    </record>
+
+    <!-- Étape : Inscription -->
+    <record id="step_inscription" model="chatbot.script.step">
+        <field name="script_id" ref="chatbot_academy_script"/>
+        <field name="sequence">20</field>
+        <field name="step_type">text</field>
+        <field name="message">Pour vous inscrire à un cours :\n1. Allez dans le menu "Académie > Cours"\n2. Sélectionnez le cours souhaité\n3. Contactez le professeur ou l'administration.\n\nUn conseiller va vous répondre rapidement !</field>
+        <field name="is_last_step">True</field>
+    </record>
+
+    <!-- Étape : Professeurs (avec Gemini IA) -->
+    <record id="step_professors" model="chatbot.script.step">
+        <field name="script_id" ref="chatbot_academy_script"/>
+        <field name="sequence">30</field>
+        <field name="step_type">python</field>
+        <field name="message">Nos professeurs :</field>
+        <field name="use_gemini">True</field>
+        <field name="gemini_context">Tu es un assistant IA pour une académie. Présente les professeurs disponibles de manière professionnelle et accueillante.</field>
+        <field name="code">
+import google.generativeai as genai
+
+# Récupère la configuration Gemini
+config = env['gemini.chatbot.config'].get_gemini_config()
+if not config['api_key']:
+    message = "Configuration Gemini manquante"
+else:
+    profs = env['academy.professor'].search([], limit=10)
+    
+    profs_data = "\n".join(
+        f"- {p.name} ({'Disponible' if p.is_available else 'Occupé'}) - Email : {p.email or 'Non renseigné'} - Téléphone : {p.phone or 'Non renseigné'}"
+        for p in profs
+    ) if profs else "Aucun professeur enregistré"
+    
+    genai.configure(api_key=config['api_key'])
+    model = genai.GenerativeModel(config['model'])
+    
+    prompt = f"""Tu es un assistant IA pour une académie. Voici nos professeurs:
+{profs_data}
+
+Génère une présentation engageante de nos professeurs en français. Inclus les disponibilités et propose une mise en contact."""
+    
+    response = model.generate_content(
+        prompt,
+        generation_config=genai.types.GenerationConfig(
+            temperature=0.7,
+            max_output_tokens=300,
+        )
+    )
+    message = response.text
+        </field>
+    </record>
+
+    <!-- Étape : Salles (avec Gemini IA) -->
+    <record id="step_classrooms" model="chatbot.script.step">
+        <field name="script_id" ref="chatbot_academy_script"/>
+        <field name="sequence">40</field>
+        <field name="step_type">python</field>
+        <field name="message">Salles disponibles :</field>
+        <field name="use_gemini">True</field>
+        <field name="gemini_context">Tu es un assistant IA pour une académie. Décris les salles de classe avec leurs équipements de manière claire et invitante.</field>
+        <field name="code">
+import google.generativeai as genai
+
+# Récupère la configuration Gemini
+config = env['gemini.chatbot.config'].get_gemini_config()
+if not config['api_key']:
+    message = "Configuration Gemini manquante"
+else:
+    rooms = env['academy.classroom'].search([])
+    
+    rooms_data = "\n".join(
+        f"- {r.name} (Capacité: {r.capacity}, {r.location or 'Localisation non spécifiée'}) {'✓ Projecteur' if r.has_projector else '✗ Pas de projecteur'}"
+        for r in rooms
+    ) if rooms else "Aucune salle enregistrée"
+    
+    genai.configure(api_key=config['api_key'])
+    model = genai.GenerativeModel(config['model'])
+    
+    prompt = f"""Tu es un assistant IA pour une académie. Voici nos salles de classe:
+{rooms_data}
+
+Génère une description attrayante et utile de nos salles en français. Insiste sur les équipements et la capacité."""
+    
+    response = model.generate_content(
+        prompt,
+        generation_config=genai.types.GenerationConfig(
+            temperature=0.7,
+            max_output_tokens=300,
+        )
+    )
+    message = response.text
+        </field>
+    </record>
+
+    <!-- Étape : Transfert à un humain -->
+    <record id="step_transfer" model="chatbot.script.step">
+        <field name="script_id" ref="chatbot_academy_script"/>
+        <field name="sequence">100</field>
+        <field name="step_type">forward_operator</field>
+        <field name="message">Je transfère votre demande à un conseiller humain. Merci de patienter quelques instants... ⏳</field>
+        <field name="is_last_step">True</field>
+    </record>
+
+</odoo>

@@ -1,0 +1,5 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_student,academy.student,model_academy_student,base.group_user,1,1,1,1
+access_course,academy.course,model_academy_course,base.group_user,1,1,1,1
+access_professor,academy.professor,model_academy_professor,base.group_user,1,1,1,1
+access_classroom,academy.classroom,model_academy_classroom,base.group_user,1,1,1,1

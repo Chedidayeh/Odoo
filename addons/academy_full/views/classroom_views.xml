@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Vue liste -->
+    <record id="view_classroom_tree" model="ir.ui.view">
+        <field name="name">academy.classroom.tree</field>
+        <field name="model">academy.classroom</field>
+        <field name="arch" type="xml">
+            <tree>
+                <field name="name"/>
+                <field name="capacity"/>
+                <field name="location"/>
+                <field name="course_id"/>
+                <field name="has_projector"/>
+            </tree>
+        </field>
+    </record>
+
+    <!-- Vue formulaire -->
+    <record id="view_classroom_form" model="ir.ui.view">
+        <field name="name">academy.classroom.form</field>
+        <field name="model">academy.classroom</field>
+        <field name="arch" type="xml">
+            <form>
+                <sheet>
+                    <group>
+                        <field name="name"/>
+                        <field name="capacity"/>
+                        <field name="location"/>
+                        <field name="course_id"/>
+                        <field name="has_projector"/>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <!-- Action -->
+    <record id="action_classroom" model="ir.actions.act_window">
+        <field name="name">Salles de classe</field>
+        <field name="res_model">academy.classroom</field>
+        <field name="view_mode">tree,form</field>
+    </record>
+</odoo>
